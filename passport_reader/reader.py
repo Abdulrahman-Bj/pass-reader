@@ -1,5 +1,6 @@
 from io import BytesIO
 from PIL import Image, ImageOps, UnidentifiedImageError
+import cv2 as cv
 import numpy as np
 
 from . import mrz
@@ -14,6 +15,13 @@ class InvalidImage(ValueError):
     pass
 
 
+def normalize(image):
+    """Flatten uneven lighting so shaded ink reads as dark as unshaded ink."""
+    kernel = max(9, round(min(image.shape)*.06)|1)
+    background = cv.GaussianBlur(image, (kernel, kernel), 0)
+    return cv.divide(image, background, scale=180)
+
+
 def decode(data):
     if len(data) > LIMIT:
         raise InvalidImage
@@ -23,7 +31,7 @@ def decode(data):
             if (w*h > 40_000_000 or min(w, h) < 150 or max(w, h) > min(w, h)*4
                     or getattr(source, 'n_frames', 1) != 1):
                 raise InvalidImage
-            return np.asarray(ImageOps.exif_transpose(source).convert('L'))
+            return normalize(np.asarray(ImageOps.exif_transpose(source).convert('L')))
     except (UnidentifiedImageError, Image.DecompressionBombError, OSError, ValueError, SyntaxError) as exc:
         raise InvalidImage from exc
 
