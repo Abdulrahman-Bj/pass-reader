@@ -132,8 +132,10 @@ class Layout:
         self.page = page
         p = page.pitch
         image = page.image
+        # Camera photos produce weaker ink than flatbed scans; a fixed gain
+        # lets faint Arabic strokes pass the column-fit sanity threshold.
         self.ink = cv.subtract(cv.GaussianBlur(image, (0, 0), .34*p),
-                               cv.GaussianBlur(image, (0, 0), .042*p))
+                               cv.GaussianBlur(image, (0, 0), .042*p)) * 1.5
         self.left = _column(self.ink, page, False)
         self.right = _column(self.ink, page, True, self.left)
 

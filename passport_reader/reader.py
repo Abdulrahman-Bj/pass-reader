@@ -132,6 +132,9 @@ def scan(data, secondary=None):
     identity = mrz.read(page) if page else None
     if not identity:
         return None
+    # Mild sharpening recovers strokes softened by camera capture.
+    blur = cv.GaussianBlur(page.image, (0, 0), 1.2)
+    page.image = cv.addWeighted(page.image, 1.6, blur, -.6, 0)
     warnings = ['راجع الاسم والحقول المطبوعة مع الجواز قبل الحفظ.']
     if identity.issuer == 'YEM':
         layout = Layout(page)
