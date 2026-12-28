@@ -1,0 +1,4 @@
+aiohttp>=3.12,<4
+numpy>=1.26,<3
+opencv-python-headless>=4.10,<6
+Pillow>=11,<13

@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  passport-ocr:
+    build: .
+    container_name: passport-ocr
+    restart: unless-stopped
+    expose:
+      - "8091"
+    environment:
+      - PASSPORT_API_TOKEN=${PASSPORT_API_TOKEN}
+      - VIRTUAL_HOST=pass.visaplus.site
+      - VIRTUAL_PORT=8091
+      - LETSENCRYPT_HOST=pass.visaplus.site
+      - LETSENCRYPT_EMAIL=aaabj857@gmail.com
+    networks:
+      - web-network
+
+networks:
+  web-network:
+    external: true

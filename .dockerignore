@@ -1,0 +1,6 @@
+*
+!requirements.txt
+!passport_reader/
+!passport_reader/*.py
+!passport_reader/*.json
+!passport_reader/*.html

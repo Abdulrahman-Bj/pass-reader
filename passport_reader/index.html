@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>قراءة الجواز | تجربة مستقلة</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f2f6f5;color:#182f31;font:16px/1.7 system-ui,sans-serif;margin:0}
+main{margin:auto;max-width:1060px;padding:40px 20px}
+h1,h2,p{margin:0}h1{font-size:30px}h2{font-size:19px;margin-bottom:12px}
+header{margin-bottom:24px}p,small,summary{color:#456264}
+section{display:grid;grid-template-columns:2fr 3fr;gap:18px;align-items:start}
+article,form{background:white;padding:24px;border-radius:16px;border:1px solid #d8e5e2;min-width:0}
+input,button{font:inherit;width:100%;padding:10px;border:1px solid #b8ccc7;border-radius:8px;background:white}
+input{margin:8px 0 12px;max-width:100%}
+button{background:#116654;color:white;font-weight:600;cursor:pointer;border:0;margin-top:12px}
+button:disabled{opacity:.6;cursor:wait}
+img{display:block;max-height:420px;max-width:100%;margin:16px auto 0}
+[hidden]{display:none!important}summary{cursor:pointer}
+dl{margin:12px 0}
+dt{color:#456264;font-size:14px}
+dd{overflow-wrap:anywhere;font-weight:600;margin:0;padding:2px 0 9px;border-bottom:1px solid #e5eeec}
+dt:not(:first-child){padding-top:8px}
+pre{overflow:auto;direction:ltr;text-align:left;background:#f2f6f5;padding:12px;font-size:14px}
+[role=status].error{color:#aa3127}
+@media(max-width:740px){section{grid-template-columns:1fr}main{padding:18px 12px}article,form{padding:16px}}
+</style>
+<main>
+<header><h1>قراءة بيانات الجواز</h1><p>تجربة مستقلة لقارئ Python. لا تُضاف البيانات إلى سجل العملاء.</p></header>
+<section>
+<form id="upload">
+<h2>صورة الجواز</h2>
+<label for="photo">اختر صفحة البيانات مع السطرين السفليين</label>
+<input type="file" id="photo" required accept="image/png,image/jpeg,image/webp">
+<small>JPG أو PNG أو WebP حتى 10 ميجابايت</small>
+<details id="auth"><summary>رمز الدخول إذا كان مطلوبًا</summary><input type="password" id="token" autocomplete="off" aria-label="رمز الدخول"></details>
+<button id="read">قراءة الصورة</button>
+<img id="preview" alt="صورة الجواز المختارة" hidden>
+</form>
+<article>
+<h2>نتيجة القراءة</h2>
+<p id="status" role="status">ستظهر الحقول هنا للمقارنة مع الصورة.</p>
+<dl id="values"></dl>
+<details id="output" hidden><summary>عرض JSON</summary><pre id="json"></pre></details>
+</article>
+</section>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const labels={name:'الاسم بالعربية',englishName:'الاسم بالإنجليزية',passportNumber:'رقم الجواز',gender:'الجنس',
+ dateOfBirth:'تاريخ الميلاد',placeOfBirth:'محل الميلاد',issuingAuthority:'جهة الإصدار',dateOfIssue:'تاريخ الإصدار',dateOfExpiry:'تاريخ الانتهاء'};
+let previewUrl;
+function reset(text){
+ el('values').replaceChildren();el('json').textContent='';el('output').hidden=true;
+ el('status').className='';el('status').textContent=text;
+}
+el('photo').onchange=()=>{
+ if(previewUrl)URL.revokeObjectURL(previewUrl);
+ reset('اضغط على قراءة الصورة لبدء المعالجة.');
+ const file=el('photo').files[0];
+ el('preview').hidden=!file;
+ if(file)el('preview').src=previewUrl=URL.createObjectURL(file);
+};
+el('upload').onsubmit=async event=>{
+ event.preventDefault();
+ const file=el('photo').files[0];
+ if(!file)return;
+ if(file.size>10*1024*1024){reset('اختر صورة حتى 10 ميجابايت.');return}
+ reset('جارٍ قراءة الصورة…');
+ el('photo').disabled=el('read').disabled=true;
+ try{
+  const data=new FormData();data.append('passportPicture',file);
+  const token=el('token').value;
+  const response=await fetch('/api/v1/clients/scan-passport',{method:'POST',body:data,
+   headers:token?{Authorization:'Bearer '+token}:{}});
+  const result=await response.json();
+  if(response.status===401)el('auth').open=true;
+  if(!response.ok)throw new Error(result.message);
+  reset(result.warnings.join(' '));
+  for(const [key,label] of Object.entries(labels)){
+   const dt=document.createElement('dt'),dd=document.createElement('dd');
+   dt.textContent=label+(result.checked.includes(key)?' · تطابق رقم التحقق':'');
+   dd.textContent=result.fields[key]||'غير مقروء';dd.dir='auto';
+   el('values').append(dt,dd);
+  }
+  el('json').textContent=JSON.stringify(result,null,2);el('output').hidden=false;
+ }catch(err){reset(err.message||'تعذرت القراءة.');el('status').className='error'}
+ finally{el('photo').disabled=el('read').disabled=false}
+};
+</script>
+</html>
