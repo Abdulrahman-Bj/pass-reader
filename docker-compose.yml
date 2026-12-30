@@ -9,10 +9,6 @@ services:
       - "8091"
     environment:
       - PASSPORT_API_TOKEN=${PASSPORT_API_TOKEN}
-      - OCR_SECONDARY=${OCR_SECONDARY:-}
-      - AI_OCR_API_KEY=${AI_OCR_API_KEY:-}
-      - AI_OCR_MODEL=${AI_OCR_MODEL:-google/gemma-4-31b-it:free}
-      - AI_OCR_URL=${AI_OCR_URL:-https://openrouter.ai/api/v1/chat/completions}
       - VIRTUAL_HOST=pass.visaplus.site
       - VIRTUAL_PORT=8091
       - LETSENCRYPT_HOST=pass.visaplus.site
