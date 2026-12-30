@@ -73,7 +73,7 @@ def printed(layout, identity, secondary=None):
         extra = []
         if secondary:
             image = render(layout.line(key, True), 70, .15)
-            extra = secondary(image, [arabic_text(row) for row in ar[key]])
+            extra = secondary(image, [arabic_text(row) for row in ar[key]], reference)
         return name(ar[key], reference, extra)
 
     first = choose('given', given)

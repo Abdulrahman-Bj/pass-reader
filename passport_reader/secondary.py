@@ -9,7 +9,7 @@ class EasyArabic:
         self.reader = Reader(['ar', 'en'], gpu=False, detector=False, download_enabled=False,
                              verbose=False)
 
-    def __call__(self, image, anchors):
+    def __call__(self, image, anchors, reference=None):
         # Some readers return display order. Compare both directions to the
         # independent Arabic passes before using an observation in voting.
         results = self.reader.recognize(image, detail=1, paragraph=False)

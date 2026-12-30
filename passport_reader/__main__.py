@@ -25,7 +25,17 @@ def main():
     if not {'ara', 'eng'} <= set(langs.splitlines()):
         parser.error('Missing Tesseract languages. Install ara and eng.')
     secondary = None
-    if args.hybrid:
+    mode = (os.environ.get('OCR_SECONDARY') or ('easy' if args.hybrid else '')).strip().lower()
+    if mode == 'ai':
+        key = os.environ.get('AI_OCR_API_KEY', '').strip()
+        if not key:
+            parser.error('Set AI_OCR_API_KEY when OCR_SECONDARY=ai.')
+        from .secondary_ai import AILine
+        secondary = AILine(
+            key,
+            os.environ.get('AI_OCR_MODEL', 'google/gemma-4-31b-it:free'),
+            os.environ.get('AI_OCR_URL', 'https://openrouter.ai/api/v1/chat/completions'))
+    elif mode == 'easy':
         from .secondary import EasyArabic
         try:
             secondary = EasyArabic()
